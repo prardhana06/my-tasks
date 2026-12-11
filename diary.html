@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A daily diary for reflecting on your day.">
+  <meta name="theme-color" content="#f2ecfa">
+  <title>Diary · My Tasks</title>
+  <link rel="stylesheet" href="stationery.css">
+  <style>
+    .diary-nav { margin-block-end: 1.15rem; }
+
+    .task-icon {
+      display: grid;
+      width: 1rem;
+      height: 1rem;
+      place-items: center;
+      border: 1.5px solid currentColor;
+      border-radius: .24rem;
+    }
+
+    .task-icon::after {
+      width: .49rem;
+      height: .28rem;
+      margin-block-start: -.12rem;
+      transform: rotate(-45deg);
+      border: solid currentColor;
+      border-width: 0 0 1.5px 1.5px;
+      content: "";
+    }
+
+    .diary-sheet {
+      position: relative;
+      padding: clamp(1.4rem, 5vw, 2.6rem) clamp(1.25rem, 5vw, 2.5rem) 1.75rem clamp(2.7rem, 8vw, 4.75rem);
+      border: 1px solid #e4d6df;
+      border-radius: .65rem 1.3rem 1.3rem .65rem;
+      background: linear-gradient(90deg, #f7edeb, var(--surface) 9%, #fffcf5);
+      box-shadow: 0 3px 0 -1px #f5e9df, 0 5px 0 -1px #dcd0e4, 0 11px 25px #56377516;
+    }
+
+    .diary-sheet::before {
+      position: absolute;
+      inset: 1rem auto 1rem -.4rem;
+      width: 1.9rem;
+      background:
+        radial-gradient(ellipse .85rem .23rem at .93rem .43rem, transparent 57%, #a285be 60% 88%, transparent 94%) 0 0 / 100% 1.6rem repeat-y,
+        radial-gradient(circle .22rem at 1.57rem .43rem, #c5aed4 97%, transparent) 0 0 / 100% 1.6rem repeat-y;
+      pointer-events: none;
+      content: "";
+    }
+
+    .diary-heading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      column-gap: 1.35rem;
+      margin-block-end: 1.4rem;
+      padding-block-end: 1.4rem;
+      border-block-end: 1px solid #ecdfec;
+    }
+
+    .diary-heading h1 {
+      max-width: 13ch;
+      margin: 0 0 .65rem;
+      font-family: var(--display);
+      font-size: clamp(2.2rem, 6.2vw, 3.25rem);
+      font-weight: 700;
+      letter-spacing: -.045em;
+      line-height: 1.05;
+    }
+
+    .diary-intro { margin: 0; color: var(--muted); }
+
+    .date-label {
+      display: grid;
+      width: 10.2rem;
+      max-width: 100%;
+      gap: .25rem;
+      padding: .6rem .7rem;
+      border: 1px solid #dfccec;
+      border-radius: .82rem;
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      font-size: .875rem;
+      font-weight: 700;
+    }
+
+    .entry-date {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.75rem;
+      padding: .25rem .35rem;
+      border: 1px solid #d6c1e5;
+      border-radius: .45rem;
+      color: var(--ink);
+      background: #fdf7ff;
+      font-weight: 600;
+    }
+
+    .diary-form { display: grid; gap: 1.25rem; }
+
+    .prompt {
+      display: grid;
+      min-width: 0;
+      gap: .42rem;
+    }
+
+    .prompt > label {
+      font-family: var(--display);
+      font-size: clamp(1.1rem, 3vw, 1.3rem);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .answer {
+      width: 100%;
+      min-width: 0;
+      min-height: 6.25rem;
+      padding: .64rem .8rem;
+      resize: vertical;
+      border: 1px solid #dfcfe7;
+      border-radius: .65rem;
+      color: var(--ink);
+      background: #fffdf9 repeating-linear-gradient(transparent 0 calc(1.6rem - 1px), #ede4ef calc(1.6rem - 1px) 1.6rem) 0 .52rem / auto local;
+      line-height: 1.6rem;
+    }
+
+    .save-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .65rem 1rem;
+      margin-block-start: .2rem;
+    }
+
+    .save-button {
+      min-height: 3rem;
+      padding: .5rem 1.15rem;
+      border: 1px solid var(--accent);
+      border-radius: .65rem;
+      color: #fff;
+      background: var(--accent);
+      font-weight: 700;
+    }
+
+    .save-button:hover { background: var(--accent-hover); }
+
+    .save-status, .diary-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: .875rem;
+    }
+
+    .save-status[data-error] { color: var(--error); }
+    .diary-note { margin-block-start: 1rem; text-align: center; }
+
+    @media (max-width: 36rem) {
+      .diary-sheet { padding-inline: 2.05rem 1rem; }
+      .diary-sheet::before { inset-inline-start: -.56rem; }
+      .diary-heading { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
+      .diary-heading h1 { max-width: none; }
+      .save-button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <nav class="diary-nav" aria-label="Tasks">
+      <a class="paper-link" href="index.html"><span class="task-icon" aria-hidden="true"></span>Back to My Tasks</a>
+    </nav>
+
+    <article class="diary-sheet" aria-labelledby="diary-title">
+      <header class="diary-heading">
+        <div>
+          <h1 id="diary-title">Tell me about yourself today</h1>
+          <p class="diary-intro">All questions are optional.</p>
+        </div>
+        <label class="date-label" for="entry-date">
+          Entry date
+          <input class="entry-date" id="entry-date" type="date" required>
+        </label>
+      </header>
+
+      <form class="diary-form" id="diary-form">
+        <div class="prompt">
+          <label for="work-answer">Are you satisfied with how you worked today?</label>
+          <p class="hint" id="work-hint">If yes, what went well? If no, what made it difficult?</p>
+          <textarea class="answer" id="work-answer" name="work" rows="3" aria-describedby="work-hint"></textarea>
+        </div>
+        <div class="prompt">
+          <label for="self-care-answer">What did you do for yourself today?</label>
+          <p class="hint" id="self-care-hint">This might be resting, exercising, learning something new, or spending time with someone you care about.</p>
+          <textarea class="answer" id="self-care-answer" name="selfCare" rows="3" aria-describedby="self-care-hint"></textarea>
+        </div>
+        <div class="prompt">
+          <label for="habit-answer">What’s one bad habit you slipped into today?</label>
+          <p class="hint" id="habit-hint">What triggered it, and what’s one small change you could try next time?</p>
+          <textarea class="answer" id="habit-answer" name="habit" rows="3" aria-describedby="habit-hint"></textarea>
+        </div>
+        <div class="prompt">
+          <label for="tomorrow-answer">What’s one thing you want to focus on tomorrow?</label>
+          <textarea class="answer" id="tomorrow-answer" name="tomorrow" rows="3"></textarea>
+        </div>
+        <div class="prompt">
+          <label for="self-discovery-answer">What did you notice about yourself today?</label>
+          <p class="hint" id="self-discovery-hint">For example, “I was more patient than I expected when plans changed.”</p>
+          <textarea class="answer" id="self-discovery-answer" name="selfDiscovery" rows="3" aria-describedby="self-discovery-hint"></textarea>
+        </div>
+        <div class="save-row">
+          <button class="save-button" type="submit">Save Entry</button>
+          <p class="save-status" id="save-status" role="status"></p>
+        </div>
+      </form>
+    </article>
+
+    <p class="diary-note" id="diary-note">Diary entries are saved in this browser.</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const storagePrefix = "my-tasks.diary.v1:";
+    const dateInput = document.querySelector("#entry-date");
+    const form = document.querySelector("#diary-form");
+    const fields = Array.from(form.querySelectorAll("textarea"));
+    const status = document.querySelector("#save-status");
+    const storageNote = document.querySelector("#diary-note");
+    const drafts = new Map();
+
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    const today = `${now.getFullYear()}-${month}-${day}`;
+    let selectedDate = today;
+
+    function showStatus(message, error = false) {
+      if (status.textContent !== message) status.textContent = message;
+      status.toggleAttribute("data-error", error);
+    }
+
+    function readEntry() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storagePrefix + selectedDate));
+        storageNote.hidden = false;
+        return saved;
+      } catch {
+        storageNote.hidden = true;
+        showStatus("This entry couldn’t be loaded from browser storage.", true);
+        return null;
+      }
+    }
+
+    function showEntry() {
+      showStatus("");
+      const draft = drafts.get(selectedDate);
+      const entry = draft ?? readEntry();
+      for (const field of fields) {
+        const answer = entry?.[field.name];
+        field.value = typeof answer === "string" ? answer : "";
+      }
+      if (draft) showStatus("Unsaved changes.");
+    }
+
+    function getAnswers() {
+      return Object.fromEntries(fields.map(field => [field.name, field.value]));
+    }
+
+    dateInput.max = today;
+    dateInput.value = today;
+
+    dateInput.addEventListener("change", () => {
+      if (!dateInput.validity.valid || dateInput.value === selectedDate) return;
+      selectedDate = dateInput.value;
+      showEntry();
+    });
+
+    dateInput.addEventListener("blur", () => {
+      if (!dateInput.validity.valid) dateInput.value = selectedDate;
+    });
+
+    form.addEventListener("input", () => {
+      drafts.set(selectedDate, getAnswers());
+      showStatus("Unsaved changes.");
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const answers = getAnswers();
+      if (!Object.values(answers).some(answer => answer.trim())) {
+        showStatus("Write at least one answer to save an entry.");
+        return;
+      }
+
+      try {
+        localStorage.setItem(storagePrefix + selectedDate, JSON.stringify(answers));
+        drafts.delete(selectedDate);
+        storageNote.hidden = false;
+        showStatus("Entry saved.");
+      } catch {
+        storageNote.hidden = true;
+        showStatus("The browser couldn’t save this entry.", true);
+      }
+    });
+
+    showEntry();
+  </script>
+</body>
+</html>

@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple personal task list saved in your browser.">
+  <meta name="theme-color" content="#f2ecfa">
+  <title>My Tasks</title>
+  <link rel="stylesheet" href="stationery.css">
+  <style>
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: clamp(1.35rem, 5vw, 2.25rem);
+      border: 1px solid #d8c4ec;
+      border-radius: 1.35rem;
+      background: linear-gradient(115deg, #f6ebfc, #e6d6f5 64%, #dbc7f0);
+      box-shadow: 0 8px 24px #53317414;
+    }
+
+    .hero-art {
+      position: absolute;
+      z-index: -1;
+      right: clamp(1.3rem, 6vw, 3.6rem);
+      bottom: 1.1rem;
+      width: 14rem;
+      height: 11rem;
+      pointer-events: none;
+    }
+
+    .art-paper, .art-book {
+      position: absolute;
+      width: 6.5rem;
+      height: 8rem;
+      box-shadow: 0 .5rem .95rem #4f2e7a28;
+    }
+
+    .art-paper {
+      top: 1.35rem;
+      left: 1.65rem;
+      transform: rotate(-13deg);
+      border: 1px solid #e2cdda;
+      border-radius: .6rem;
+      background: #fff8e9;
+    }
+
+    .art-paper::before {
+      position: absolute;
+      inset: 1.2rem 1rem;
+      border-block-start: .28rem solid #d8beeb;
+      background: repeating-linear-gradient(transparent 0 .83rem, #d8c7db .83rem .9rem);
+      content: "";
+    }
+
+    .art-book {
+      top: 1.5rem;
+      left: 6.2rem;
+      display: grid;
+      place-items: center;
+      transform: rotate(12deg);
+      border: 1px solid #996bc0;
+      border-radius: .55rem .85rem .85rem .55rem;
+      color: #694490;
+      background: linear-gradient(90deg, #a47ccb 0 .67rem, #c6a4e7 .67rem);
+      box-shadow: inset 0 -.31rem #f8eadf, 0 .65rem .95rem #4f2e7a2c;
+    }
+
+    .art-book::after {
+      position: absolute;
+      top: -.1rem;
+      right: 1rem;
+      width: .7rem;
+      height: 1.48rem;
+      background: #915c9f;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+      content: "";
+    }
+
+    .cover-label {
+      display: grid;
+      width: 3rem;
+      height: 2.85rem;
+      margin-inline-start: .35rem;
+      place-items: center;
+      border: 1px solid #e3cfdf;
+      border-radius: .5rem;
+      background: #fff4e8;
+      font-family: var(--display);
+      font-size: 1.75rem;
+      line-height: 1;
+    }
+
+    .art-sparkle {
+      position: absolute;
+      top: .22rem;
+      left: .2rem;
+      width: 1.35rem;
+      aspect-ratio: 1;
+      background: #9868bc;
+      clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    }
+
+    .art-sparkle:last-child {
+      inset: auto 0 .2rem auto;
+      width: .85rem;
+      background: #a278c0;
+    }
+
+    .hero-mark {
+      display: grid;
+      width: 2.5rem;
+      height: 2.5rem;
+      place-items: center;
+      transform: rotate(-7deg);
+      border: 1px solid #dec6ed;
+      border-radius: .7rem;
+      color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 2px 0 #74429718;
+    }
+
+    .check-mark {
+      display: block;
+      width: .86rem;
+      height: .5rem;
+      margin-block-start: -.17rem;
+      transform: rotate(-45deg);
+      border: solid currentColor;
+      border-width: 0 0 2px 2px;
+    }
+
+    h1 {
+      margin: .6rem 0 1rem;
+      font-family: var(--display);
+      font-size: clamp(2.65rem, 7vw, 3.9rem);
+      font-weight: 700;
+      letter-spacing: -.045em;
+      line-height: 1.05;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .625rem;
+    }
+
+    .active-count {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      margin: 0;
+      padding: .35rem .7rem;
+      border: 1px solid #d6bee8;
+      border-radius: 2rem;
+      color: var(--accent-hover);
+      background: #fff9;
+      font-size: .875rem;
+      font-weight: 600;
+    }
+
+    .active-count::before {
+      width: .45rem;
+      height: .45rem;
+      border-radius: 50%;
+      background: #9c74bf;
+      content: "";
+    }
+
+    .task-form {
+      display: grid;
+      grid-template-columns: minmax(0, 2.4fr) minmax(8.75rem, 1fr) auto;
+      gap: .75rem;
+      align-items: start;
+      margin-block-start: 1rem;
+      padding: clamp(1rem, 3.5vw, 1.4rem);
+      border: 1px solid var(--line);
+      border-radius: 1.125rem;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .field { min-width: 0; }
+
+    .field > label {
+      display: block;
+      margin-block-end: .4rem;
+      font-size: .875rem;
+      font-weight: 650;
+    }
+
+    .field-control, .add-button {
+      width: 100%;
+      min-height: 3rem;
+      border: 1px solid #d4cade;
+      border-radius: .65rem;
+    }
+
+    .field-control {
+      padding: .5rem .75rem;
+      color: var(--ink);
+      background: #fdfbff;
+    }
+
+    .field-control::placeholder { color: var(--muted); }
+    .field-control[aria-invalid="true"] { border-color: var(--error); }
+
+    .select-wrap { position: relative; }
+
+    .select-wrap::after {
+      position: absolute;
+      top: 1.15rem;
+      right: 1rem;
+      width: .45rem;
+      height: .45rem;
+      transform: rotate(45deg);
+      border: solid var(--accent);
+      border-width: 0 2px 2px 0;
+      pointer-events: none;
+      content: "";
+    }
+
+    select.field-control {
+      appearance: none;
+      padding-inline-end: 2.25rem;
+    }
+
+    .add-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      margin-block-start: 1.7125rem;
+      padding: .5rem 1rem;
+      border-color: transparent;
+      color: #fff;
+      background: var(--accent);
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .add-button:hover { background: var(--accent-hover); }
+
+    .plus-icon {
+      position: relative;
+      width: .9rem;
+      height: .9rem;
+    }
+
+    .plus-icon::before, .plus-icon::after {
+      position: absolute;
+      inset: calc(50% - 1px) 0 auto;
+      height: 2px;
+      border-radius: 1px;
+      background: currentColor;
+      content: "";
+    }
+
+    .plus-icon::after { transform: rotate(90deg); }
+
+    .field-error {
+      margin: .5rem 0 0;
+      color: var(--error);
+      font-size: .875rem;
+    }
+
+    .storage-status {
+      margin: .875rem 0 0;
+      color: var(--error);
+      font-size: .875rem;
+    }
+
+    .task-section { margin-block-start: 1.5rem; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-block-end: .75rem;
+    }
+
+    .filter-button {
+      min-height: 2.75rem;
+      padding: .4rem .85rem;
+      border: 1px solid transparent;
+      border-radius: .65rem;
+      color: var(--muted);
+      background: transparent;
+      font-size: .875rem;
+      font-weight: 650;
+    }
+
+    .filter-button:hover { color: var(--accent); }
+
+    .filter-button[aria-pressed="true"] {
+      border-color: #dbcaef;
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+    }
+
+    .task-list {
+      display: grid;
+      gap: .55rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .task-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas: "task category delete";
+      align-items: center;
+      column-gap: .9rem;
+      padding: .55rem .6rem .55rem 1rem;
+      border: 1px solid var(--line);
+      border-inline-start: .22rem solid #b99bd6;
+      border-radius: .9rem;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .task-label {
+      display: flex;
+      grid-area: task;
+      align-items: center;
+      gap: .8rem;
+      min-width: 0;
+      min-height: 2.75rem;
+      cursor: pointer;
+    }
+
+    .task-checkbox {
+      flex: 0 0 auto;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .task-name {
+      padding-block: .3rem;
+      overflow-wrap: anywhere;
+      font-weight: 600;
+    }
+
+    .task-checkbox:checked + .task-name {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .category-tag {
+      grid-area: category;
+      justify-self: start;
+      padding: .23rem .62rem;
+      border-radius: 2rem;
+      color: var(--accent-hover);
+      background: #f1ebf9;
+      font-size: .875rem;
+      font-weight: 600;
+    }
+
+    .delete-button {
+      display: grid;
+      grid-area: delete;
+      width: 2.75rem;
+      height: 2.75rem;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: .6rem;
+      color: var(--accent);
+      background: transparent;
+    }
+
+    .delete-button:hover { background: var(--accent-soft); }
+
+    .trash-icon {
+      position: relative;
+      width: .65rem;
+      height: .75rem;
+      margin-block-start: .24rem;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px;
+      border-radius: 0 0 .15rem .15rem;
+    }
+
+    .trash-icon::before, .trash-icon::after {
+      position: absolute;
+      background: currentColor;
+      content: "";
+    }
+
+    .trash-icon::before { inset: -.08rem -.24rem auto; height: 1.5px; }
+    .trash-icon::after { inset: -.25rem .11rem auto; height: .16rem; border-radius: 2px 2px 0 0; }
+
+    .list-message {
+      display: grid;
+      justify-items: center;
+      padding: 2rem 1rem;
+      border: 1px dashed #d8cbe8;
+      border-radius: 1.125rem;
+      background: #fffcf7a6;
+      text-align: center;
+    }
+
+    .empty-icon {
+      display: grid;
+      width: 3rem;
+      height: 3rem;
+      place-items: center;
+      border: 1px solid #e2d4f1;
+      border-radius: .95rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .page-icon {
+      display: grid;
+      width: 1.1rem;
+      height: 1.35rem;
+      place-items: center;
+      border: 1.5px solid currentColor;
+      border-radius: .22rem;
+    }
+
+    .page-icon::before {
+      width: .42rem;
+      height: 1.5px;
+      margin-block-start: -.22rem;
+      background: currentColor;
+      box-shadow: 0 .28rem currentColor;
+      content: "";
+    }
+
+    .message-title {
+      margin: .7rem 0 .15rem;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .message-detail { margin: 0; color: var(--muted); }
+
+    .list-message.has-visible-tasks {
+      display: block;
+      margin-block-end: .65rem;
+      padding: .6rem .85rem;
+      border: 0;
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      text-align: start;
+    }
+
+    .has-visible-tasks .empty-icon, .has-visible-tasks .message-detail { display: none; }
+    .has-visible-tasks .message-title { margin: 0; font-size: .875rem; }
+
+    .storage-note {
+      margin: 1rem 0 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: .875rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 36rem) {
+      .hero { border-radius: 1.125rem; }
+      .hero-art { inset: .45rem .8rem auto auto; transform: scale(.46); transform-origin: top right; }
+      .task-form { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+      .add-button { margin-block-start: 0; }
+      .task-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "task delete" "category delete";
+        padding-inline-start: .8rem;
+      }
+
+      .category-tag { margin-inline-start: 2.05rem; margin-block-end: .2rem; }
+    }
+
+    @media (forced-colors: active) {
+      .plus-icon::before, .plus-icon::after, .trash-icon::before, .trash-icon::after,
+      .page-icon::before { background: ButtonText; }
+      .filter-button[aria-pressed="true"] { border-color: Highlight; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="hero-art" aria-hidden="true">
+        <span class="art-paper"></span>
+        <span class="art-book"><span class="cover-label">♡</span></span>
+        <span class="art-sparkle"></span>
+        <span class="art-sparkle"></span>
+      </div>
+      <div class="hero-mark" aria-hidden="true"><span class="check-mark"></span></div>
+      <h1>My Tasks</h1>
+      <div class="hero-actions">
+        <p class="active-count" id="active-count" role="status">0 active tasks</p>
+        <a class="paper-link" href="diary.html"><span class="book-icon" aria-hidden="true"></span>Diary</a>
+      </div>
+    </header>
+
+    <form class="task-form" id="task-form" novalidate>
+      <div class="field">
+        <label for="task-name">Task name</label>
+        <input class="field-control" id="task-name" name="name" type="text"
+          placeholder="What needs doing?" autocomplete="off" required>
+        <p class="field-error" id="name-error" role="alert" hidden>Enter a task name.</p>
+      </div>
+      <div class="field">
+        <label for="task-category">Category</label>
+        <div class="select-wrap">
+          <select class="field-control" id="task-category" name="category">
+            <option>Work</option>
+            <option>Personal</option>
+            <option>Shopping</option>
+            <option selected>Other</option>
+          </select>
+        </div>
+      </div>
+      <button class="add-button" type="submit">
+        <span class="plus-icon" aria-hidden="true"></span> Add Task
+      </button>
+    </form>
+
+    <p class="storage-status" id="storage-status" role="status" hidden></p>
+
+    <section class="task-section" aria-labelledby="task-list-title">
+      <h2 class="sr-only" id="task-list-title">Task list</h2>
+      <div class="filters" role="group" aria-label="Filter tasks">
+        <button class="filter-button" type="button" data-filter="all" aria-controls="task-list" aria-pressed="true">All tasks</button>
+        <button class="filter-button" type="button" data-filter="active" aria-controls="task-list" aria-pressed="false">Active only</button>
+      </div>
+      <div class="list-message" id="list-message">
+        <span class="empty-icon" aria-hidden="true"><span class="page-icon"></span></span>
+        <p class="message-title" id="message-title">No tasks yet</p>
+        <p class="message-detail" id="message-detail">Add a task above to get started.</p>
+      </div>
+      <ul class="task-list" id="task-list" role="list"></ul>
+    </section>
+
+    <p class="storage-note" id="storage-note">Tasks are saved in this browser.</p>
+  </main>
+
+  <template id="task-template">
+    <li class="task-card">
+      <label class="task-label">
+        <input class="task-checkbox" type="checkbox">
+        <span class="task-name"></span>
+      </label>
+      <span class="category-tag"></span>
+      <button class="delete-button" type="button" title="Delete task">
+        <span class="trash-icon" aria-hidden="true"></span>
+      </button>
+    </li>
+  </template>
+
+  <script>
+    "use strict";
+
+    const storageKey = "my-tasks.v1";
+    const form = document.querySelector("#task-form");
+    const nameInput = document.querySelector("#task-name");
+    const categoryInput = document.querySelector("#task-category");
+    const nameError = document.querySelector("#name-error");
+    const activeCount = document.querySelector("#active-count");
+    const filterButtons = document.querySelectorAll("[data-filter]");
+    const taskList = document.querySelector("#task-list");
+    const taskTemplate = document.querySelector("#task-template");
+    const listMessage = document.querySelector("#list-message");
+    const messageTitle = document.querySelector("#message-title");
+    const messageDetail = document.querySelector("#message-detail");
+    const storageStatus = document.querySelector("#storage-status");
+    const storageNote = document.querySelector("#storage-note");
+    const categories = new Set(Array.from(categoryInput.options, option => option.value));
+
+    let tasks = [];
+    let activeFilter = "all";
+    let fallbackId = 0;
+
+    function showStorageStatus(message) {
+      storageStatus.textContent = message;
+      storageStatus.hidden = !message;
+      storageNote.hidden = Boolean(message);
+    }
+
+    function parseTasks(saved) {
+      const entries = saved === null ? [] : JSON.parse(saved);
+      if (!Array.isArray(entries)) throw new Error("Invalid task list");
+
+      return entries.filter(task => task && typeof task.id === "string" &&
+        typeof task.name === "string" && task.name.trim() &&
+        categories.has(task.category) && typeof task.completed === "boolean");
+    }
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(tasks));
+        showStorageStatus("");
+      } catch {
+        showStorageStatus("Changes are available for this session. The browser couldn’t save them.");
+      }
+    }
+
+    function showNameError(show) {
+      nameError.hidden = !show;
+      if (show) {
+        nameInput.setAttribute("aria-invalid", "true");
+        nameInput.setAttribute("aria-describedby", "name-error");
+      } else {
+        nameInput.removeAttribute("aria-invalid");
+        nameInput.removeAttribute("aria-describedby");
+      }
+    }
+
+    function createTaskCard(task) {
+      const card = taskTemplate.content.firstElementChild.cloneNode(true);
+      card.dataset.taskId = task.id;
+      card.querySelector(".task-name").textContent = task.name;
+      card.querySelector(".category-tag").textContent = task.category;
+      card.querySelector(".task-checkbox").checked = task.completed;
+      card.querySelector(".delete-button").setAttribute("aria-label", `Delete ${task.name}`);
+      return card;
+    }
+
+    function renderTasks() {
+      const remaining = tasks.filter(task => !task.completed);
+      const visibleTasks = activeFilter === "all" ? tasks : remaining;
+      const countText = `${remaining.length} active ${remaining.length === 1 ? "task" : "tasks"}`;
+      if (activeCount.textContent !== countText) activeCount.textContent = countText;
+
+      const empty = tasks.length === 0;
+      listMessage.hidden = remaining.length > 0;
+      listMessage.classList.toggle("has-visible-tasks", visibleTasks.length > 0);
+      messageTitle.textContent = empty ? "No tasks yet" : "All tasks complete";
+      messageDetail.textContent = empty ? "Add a task above to get started." : "Select All tasks to see completed tasks.";
+
+      const cards = document.createDocumentFragment();
+      for (const task of visibleTasks) cards.append(createTaskCard(task));
+      taskList.replaceChildren(cards);
+    }
+
+    function updateTasks(nextTasks, previousCard, controlSelector) {
+      const previousIndex = Array.from(taskList.children).indexOf(previousCard);
+      tasks = nextTasks;
+      saveTasks();
+      renderTasks();
+
+      const updatedCard = Array.from(taskList.children).find(card => card.dataset.taskId === previousCard.dataset.taskId);
+      const nextCard = updatedCard ?? taskList.children[previousIndex] ?? taskList.lastElementChild;
+      const nextControl = nextCard?.querySelector(controlSelector) ?? document.querySelector("[data-filter][aria-pressed='true']");
+      nextControl.focus({ preventScroll: true });
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) {
+        showNameError(true);
+        nameInput.focus();
+        return;
+      }
+
+      const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${++fallbackId}`;
+      tasks.unshift({ id, name, category: categoryInput.value, completed: false });
+      saveTasks();
+      renderTasks();
+      form.reset();
+      showNameError(false);
+      nameInput.focus();
+    });
+
+    nameInput.addEventListener("input", () => {
+      if (!nameError.hidden && nameInput.value.trim()) showNameError(false);
+    });
+
+    for (const button of filterButtons) {
+      button.addEventListener("click", () => {
+        if (button.dataset.filter === activeFilter) return;
+        activeFilter = button.dataset.filter;
+        for (const filter of filterButtons) {
+          filter.setAttribute("aria-pressed", String(filter === button));
+        }
+        renderTasks();
+      });
+    }
+
+    taskList.addEventListener("change", event => {
+      if (!event.target.matches(".task-checkbox")) return;
+      const card = event.target.closest(".task-card");
+      const nextTasks = tasks.map(task => task.id === card.dataset.taskId
+        ? { ...task, completed: event.target.checked }
+        : task);
+      updateTasks(nextTasks, card, ".task-checkbox");
+    });
+
+    taskList.addEventListener("click", event => {
+      const button = event.target.closest(".delete-button");
+      if (!button) return;
+      const card = button.closest(".task-card");
+      updateTasks(tasks.filter(task => task.id !== card.dataset.taskId), card, ".delete-button");
+    });
+
+    window.addEventListener("storage", event => {
+      if (event.key !== storageKey && event.key !== null) return;
+      try {
+        tasks = parseTasks(event.newValue);
+        showStorageStatus("");
+        renderTasks();
+      } catch {
+        showStorageStatus("Saved tasks couldn’t be loaded.");
+      }
+    });
+
+    try {
+      tasks = parseTasks(localStorage.getItem(storageKey));
+    } catch {
+      showStorageStatus("Saved tasks couldn’t be loaded.");
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
